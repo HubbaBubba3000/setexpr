@@ -1,13 +1,9 @@
 #pragma once
 #include <iostream>
 #include "operations.h"
+#include "types.h"
 #include <memory>
 #include <stdexcept>
-
-class SetCalculator {
-    SetCalculator();
-    void AddSet(char Name, Set& set);
-};
 //базовый класс узла синтаксического дерева
 class INode {
 public:
@@ -24,7 +20,7 @@ public:
     BinOpNode(std::unique_ptr<INode> l,std::unique_ptr<INode> r)
         : left(std::move(l)), right(std::move(r)) {}
 
-    Set evaluate(const SetsMap& sets) const;
+    Set evaluate(const SetsMap& sets) const override;
 };
 
 // узел множества
@@ -32,5 +28,5 @@ class SetNode : public INode {
 public:
     char Name;
     SetNode(const char n) {Name = n;}
-    Set evaluate(const SetsMap& sets) const;
+    Set evaluate(const SetsMap& sets) const override;
 };

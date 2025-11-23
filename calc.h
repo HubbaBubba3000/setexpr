@@ -1,6 +1,7 @@
 #pragma once
-#include "parser.h"
+#include "types.h"
 #include <iostream>
+#include "parser.h"
 
 //класс калькулятора множеств
 class SetCalculator {
@@ -11,6 +12,7 @@ class SetCalculator {
     BinOpNode* root;
 public:
     SetCalculator();
+    ~SetCalculator();
     //добавляет множество в словарь
     void AddSet(char Name, Set& set);
     //поочередно вычисляет выражение с использованием множеств добавленных в словаре

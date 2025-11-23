@@ -1,11 +1,11 @@
 #include "ast.h"
-Set BinOpNode::evaluate(const SetsMap& sets) const override {
+Set BinOpNode::evaluate(const SetsMap& sets) const {
     auto a = left->evaluate(sets);
     auto b = right->evaluate(sets);
     BinaryOperation op = GetOperation(Op);
     return op(a,b);
 };
-Set SetNode::evaluate(const SetsMap& sets) const override {
+Set SetNode::evaluate(const SetsMap& sets) const {
     auto it = sets.find(Name);
     if (it == sets.end()) {
         throw std::runtime_error(&"Unknown set: " [Name] );

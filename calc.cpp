@@ -1,7 +1,14 @@
 #include "calc.h"
 
 SetCalculator::SetCalculator() {
+    m_sets = new SetsMap();
     parser = new Parser(*m_sets);
+}
+
+// Добавьте деструктор для очистки памяти
+SetCalculator::~SetCalculator() {
+    delete parser;
+    delete m_sets;
 }
 void SetCalculator::AddSet(char Name, Set& set) {
     (*m_sets)[Name] = set;

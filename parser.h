@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ast.h"
+#include "types.h"
 #include <memory>
 #include <stack>
 #include <stdexcept>
