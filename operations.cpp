@@ -1,19 +1,4 @@
-#include <string>
-#include <unordered_set>
-#include <functional>
-#include <unordered_map>
-
-
-class Set : public  std::unordered_set<int> {
-    std::string Name;
-
-};
-typedef std::string Expression;
-typedef std::unordered_map<std::string,Set> SetsMap;
-
-typedef std::function<Set(Set,Set)> BinaryOperation;
-typedef std::unordered_map<char, BinaryOperation> Operations;
-
+#include "operations.h"
 //обьеднинение
 Set Union(Set a, Set b) {
     //множество с содержит все элементы а
