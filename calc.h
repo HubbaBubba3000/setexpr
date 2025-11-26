@@ -8,8 +8,6 @@ class SetCalculator {
     // словарь множеств для выражения. индексируется по имени множества (A-Z)
     SetsMap* m_sets;
     Parser* parser;
-    //корневой узел
-    BinOpNode* root;
 public:
     SetCalculator();
     ~SetCalculator();

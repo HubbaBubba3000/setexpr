@@ -1,5 +1,4 @@
 #include "calc.h"
-
 SetCalculator::SetCalculator() {
     m_sets = new SetsMap();
     parser = new Parser(*m_sets);

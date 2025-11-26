@@ -1,4 +1,5 @@
 #include "parser.h"
+#include "ast.h"
 #include <iostream>
 
 Parser::Parser(SetsMap& sets) { SetSets(sets); }
@@ -12,61 +13,70 @@ bool Parser::isOperator(const char token) {
 }
 
 bool Parser::isSetName(const char token) {
-        if (token == ' ') return false;
-        return (token >= 'A' && token <= 'Z');
-    }
+    if (token == ' ') return false;
+    return (token >= 'A' && token <= 'Z');
+}
+
 // разделаяет выражение на токены
 std::vector<char> Parser::tokenize(const std::string& expression) {
-        std::vector<char> tokens;
-        char* current;
+    std::vector<char> tokens;
+    char* current;
 
-        for (size_t i = 0; i < expression.length(); ++i) {
-            char c = expression[i];
+    for (size_t i = 0; i < expression.length(); ++i) {
+        char c = expression[i];
+        if (std::string(1, c).empty()) {
+            if (current) {
+                tokens.push_back(*current);
+            }
+            continue;
+        }
 
-            if (std::isspace(c)) {
-                if (current) {
-                    tokens.push_back(*current);
-                }
+        if (isOperator(c) || c == '(' || c == ')') {
+            if ( std::string(1, c).empty()) {
+                tokens.push_back(*current);
                 continue;
             }
-
-            if (isOperator(c) || c == '(' || c == ')') {
-                if ( std::string(1, c).empty()) {
-                    tokens.push_back(*current);
-                    continue;
-                }
-                tokens.push_back(c);
-            }
-            else if (std::isalnum(c) || c == '_') {
-                current += c;
-            }
-            else {
-                throw std::runtime_error("Invalid character: " + std::string(1, c));
-            }
+            tokens.push_back(c);
         }
-
-        if (!current) {
-            tokens.push_back(*current);
+        else if (isSetName(c)) {
+            tokens.push_back(c);
+            continue;
         }
-
-        return tokens;
+        else {
+            throw std::runtime_error("Invalid character: [" + std::string(1, c)+ "]") ;
+        }
     }
+
+    if (!current) {
+        tokens.push_back(*current);
+    }
+
+    for (auto& t : tokens) {
+        cout << t << " ";
+    }
+    cout << "\n";
+
+    return tokens;
+}
 
 std::unique_ptr<INode> Parser::Parse(std::string expr) {
 
     std::vector<char> tokens = tokenize(expr);
     std::vector<char> output;
     std::stack<char> operators;
+    std::stack<char> sets;
 
     // Приоритеты операторов
-    std::unordered_map<std::string, int> precedence{
-        {"|", 1}, {"^", 1}, {"-", 2}, {"&", 3}
+    std::unordered_map<char, int> precedence{
+        {'|', 1}, {'^', 1}, {'-', 2}, {'&', 3}
     };
 
     // Алгоритм сортировочной станции
     for (const char& token : tokens) {
+        if (token == ' ') {
+            continue;
+        }
         if (isSetName(token)) {
-            cout << "set : " << token << endl;
             output.push_back(token);
         }
         else if (token == '(') {
@@ -85,14 +95,13 @@ std::unique_ptr<INode> Parser::Parse(std::string expr) {
         else if (isOperator(token)) {
             while (!operators.empty() &&
                     operators.top() != '(' &&
-                    precedence[&operators.top()] >= precedence[&token]) {
+                    precedence[operators.top()] >= precedence[token]) {
                 output.push_back(operators.top());
                 operators.pop();
             }
             operators.push(token);
         }
     }
-
     // Выталкиваем оставшиеся операторы
     while (!operators.empty()) {
         if (operators.top() == '(') {
@@ -118,7 +127,7 @@ std::unique_ptr<INode> Parser::buildAST(const std::vector<char> rpn) {
         }
         else if (isOperator(token)) {
             if (stack.size() < 2) {
-                throw std::runtime_error(&"Not enough operands for operator: " [ token]);
+                throw std::runtime_error(&"Not enough operands for operator: " [token]);
             }
 
             auto right = std::move(stack.top()); stack.pop();
@@ -128,11 +137,9 @@ std::unique_ptr<INode> Parser::buildAST(const std::vector<char> rpn) {
 
             if (precedence[token]) {
                 node = std::make_unique<BinOpNode>(std::move(left), std::move(right));
+                //potential ub
+                static_cast<BinOpNode*>(node.get())->SetOperator(token);
             }
-            // if (token == "|") {
-            //     node = std::make_unique<UnionNode>(std::move(left), std::move(right));
-            // }
-
             stack.push(std::move(node));
         }
     }
@@ -140,6 +147,5 @@ std::unique_ptr<INode> Parser::buildAST(const std::vector<char> rpn) {
     if (stack.size() != 1) {
         throw std::runtime_error("Invalid expression");
     }
-
     return std::move(stack.top());
 }

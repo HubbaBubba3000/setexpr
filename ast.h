@@ -14,13 +14,16 @@ public:
 class BinOpNode : public INode {
 public:
     char Op;
+    OperManager* m_operm;
     std::unique_ptr<INode> left;
     std::unique_ptr<INode> right;
-    BinOpNode(const char op) : Op(op) {}
     BinOpNode(std::unique_ptr<INode> l,std::unique_ptr<INode> r)
-        : left(std::move(l)), right(std::move(r)) {}
+        : left(std::move(l)), right(std::move(r)) {
+            m_operm = new OperManager();
+        }
 
-    Set evaluate(const SetsMap& sets) const override;
+    void SetOperator(const char op);
+    Set evaluate(const SetsMap &sets) const override;
 };
 
 // узел множества
@@ -29,4 +32,5 @@ public:
     char Name;
     SetNode(const char n) {Name = n;}
     Set evaluate(const SetsMap& sets) const override;
+
 };
