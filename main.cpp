@@ -1,6 +1,7 @@
 #include "calc.h"
 #include <exception>
 #include <iostream>
+#include <set>
 
 int main() {
     SetCalculator calc;
@@ -19,8 +20,14 @@ int main() {
     string expr3 ="((C|B)-((B^C)-A))^(((B^C)-((B|A)^C))&((B-A)^((A^B)&(C|A))))";
 
     try {
-        Set result = calc.Evaluate(expr2);
-        calc.PrintSet(result);
+        Set result = calc.Evaluate(expr3);
+        std::set<int> sortedresult(result.begin(), result.end()) ;
+        // calc.PrintSet(result);
+        cout << "answer : {";
+        for (auto iter = sortedresult.begin(); iter != sortedresult.end(); ++iter) {
+            cout << *iter << " ";
+        }
+        cout << "}\n";
     } catch (exception e) {
         cout << e.what() << endl;
     }
